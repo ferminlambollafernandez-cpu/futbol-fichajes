@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07130f">
+<title>Fútbol Fichajes</title>
+<style>
+:root{--bg:#07130f;--panel:#101f19;--panel2:#172a22;--line:#294337;--text:#f1f7f3;--muted:#9bb1a4;--green:#8cffb5;--lime:#c6ff70}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#163d2b 0,transparent 38%),var(--bg);color:var(--text);font:16px/1.5 Inter,system-ui,Arial,sans-serif}
+.wrap{max-width:1050px;margin:auto;padding:28px 20px 70px}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:54px}.brand{font-weight:900;letter-spacing:-1px;font-size:20px}.brand span{color:var(--green)}.badge{font-size:12px;color:var(--green);border:1px solid #37644a;border-radius:30px;padding:7px 11px}
+.hero{max-width:760px;margin-bottom:30px}.eyebrow{color:var(--green);font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase}.hero h1{font-size:clamp(38px,7vw,66px);line-height:.98;letter-spacing:-3px;margin:13px 0}.hero h1 em{font-style:normal;color:var(--green)}.hero p{color:var(--muted);font-size:17px}
+.panel{background:linear-gradient(145deg,var(--panel),#0c1913);border:1px solid var(--line);border-radius:20px;padding:20px;margin:22px 0}.searchrow{display:flex;gap:10px}.searchrow input,.keyrow input{width:100%;background:#07130f;border:1px solid var(--line);border-radius:12px;padding:15px;color:white;font-size:16px;outline:none}.searchrow input:focus,.keyrow input:focus{border-color:var(--green)}button{border:0;border-radius:12px;background:var(--green);color:#092015;font-weight:850;padding:0 22px;cursor:pointer;font-size:15px}button:disabled{opacity:.5;cursor:wait}.hint,.status{color:var(--muted);font-size:13px;margin:11px 2px 0}.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:14px}.team{display:flex;align-items:center;gap:12px;text-align:left;background:var(--panel2);color:var(--text);padding:13px;border:1px solid var(--line);border-radius:13px;width:100%}.team:hover{border-color:var(--green)}.team img{width:42px;height:42px;object-fit:contain;background:#fff;border-radius:50%;padding:4px}.team small{display:block;color:var(--muted);font-weight:500}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:30px 0 16px}.club{display:flex;align-items:center;gap:13px}.club img{width:55px;height:55px;object-fit:contain;background:#fff;border-radius:14px;padding:5px}.club h2{margin:0;font-size:24px}.club p{margin:2px 0;color:var(--muted);font-size:13px}.select{background:var(--panel2);color:white;border:1px solid var(--line);padding:12px;border-radius:10px;font:inherit}
+.cards{display:grid;gap:10px}.transfer{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px}.playerpic{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#20362b}.info{flex:1;min-width:0}.info strong{display:block;font-size:16px}.info span,.date{color:var(--muted);font-size:13px}.arrow{color:var(--green);font-size:20px}.empty{padding:35px 20px;text-align:center;border:1px dashed var(--line);border-radius:15px;color:var(--muted)}.empty strong{display:block;color:var(--text);font-size:17px;margin-bottom:5px}
+.keyrow{display:flex;gap:9px}.keyrow button{padding:0 14px}.foot{color:#71877a;font-size:12px;margin-top:35px}.hidden{display:none!important}
+@media(max-width:560px){.top{margin-bottom:40px}.searchrow{flex-direction:column}.searchrow button{padding:14px}.keyrow{flex-direction:column}.keyrow button{padding:13px}.transfer{gap:10px}.date{text-align:right;max-width:82px}}
+</style></head>
+<body><main class="wrap">
+<header class="top"><div class="brand">⚽ FÚTBOL <span>FICHAJES</span></div><div class="badge">MERCADO DE PASES</div></header>
+<section class="hero"><div class="eyebrow">El mercado, club por club</div><h1>Todos los <em>refuerzos.</em><br>En un solo lugar.</h1><p>Buscá un equipo de cualquier país y consultá los jugadores que llegaron en la temporada o el año que elijas.</p></section>
+<section class="panel">
+<div class="eyebrow">01 — Elegí un club</div>
+<div class="searchrow" style="margin-top:12px"><input id="query" placeholder="Ej.: River Plate, Real Madrid, Inter..." minlength="3"><button id="search">BUSCAR CLUB</button></div>
+<div class="hint">Escribí al menos 3 letras. Los resultados dependen de la cobertura de la fuente de datos.</div><div id="results" class="results"></div><div id="status" class="status"></div>
+</section>
+<section id="market" class="hidden">
+<div class="toolbar"><div class="club"><img id="clubLogo" alt=""><div><h2 id="clubName"></h2><p id="clubCountry"></p></div></div><select id="period" class="select"><option value="2026">Temporada 2026/27</option><option value="2025">Temporada 2025/26</option><option value="2024">Temporada 2024/25</option><option value="year2026">Año 2026</option><option value="year2025">Año 2025</option><option value="year2024">Año 2024</option></select></div>
+<div class="eyebrow" style="margin:18px 0 12px">02 — Fichajes de llegada</div><div id="transfers" class="cards"></div>
+</section>
+<section class="panel" style="margin-top:35px">
+<div class="eyebrow">Conexión de datos</div><p style="margin:7px 0;color:var(--muted);font-size:14px">Para consultar fichajes reales, la web usa API-Football. Pegá tu clave personal para probarla; se guarda solamente en este navegador y no queda escrita en el repositorio.</p>
+<div class="keyrow"><input id="apiKey" type="password" placeholder="Tu API key de API-Football"><button id="saveKey">GUARDAR CLAVE</button></div><div id="keyStatus" class="hint">Sin clave, podés explorar la interfaz pero no consultar datos reales.</div>
+</section>
+<div class="foot">FÚTBOL FICHAJES · Proyecto independiente. Los datos y la cobertura dependen del proveedor.</div>
+</main>
+<script>
+const API='https://v3.football.api-sports.io';
+let selectedTeam=null, transfersCache=[];
+const $=id=>document.getElementById(id);
+const key=()=>localStorage.getItem('ff_api_key')||'';
+$('apiKey').value=key();
+$('saveKey').onclick=()=>{const v=$('apiKey').value.trim();if(v){localStorage.setItem('ff_api_key',v);$('keyStatus').textContent='Clave guardada en este navegador.'}else{$('keyStatus').textContent='Pegá una clave válida para guardarla.'}};
+async function api(path){const k=key();if(!k)throw Error('Primero agregá tu clave de API-Football en Conexión de datos.');const r=await fetch(API+path,{headers:{'x-apisports-key':k}});if(!r.ok)throw Error('La API respondió con error HTTP '+r.status+'.');const j=await r.json();if(j.errors&&Object.keys(j.errors).length)throw Error(JSON.stringify(j.errors));return j.response||[]}
+function msg(el,t){el.textContent=t}
+$('search').onclick=searchTeams;$('query').addEventListener('keydown',e=>{if(e.key==='Enter')searchTeams()});
+async function searchTeams(){const q=$('query').value.trim();if(q.length<3){msg($('status'),'Escribí al menos 3 letras.');return}const b=$('search');b.disabled=true;msg($('status'),'Buscando equipos...');$('results').innerHTML='';try{const list=await api('/teams?search='+encodeURIComponent(q));if(!list.length){msg($('status'),'No encontramos equipos con ese nombre.');return}msg($('status'),'Elegí el equipo correcto:');$('results').innerHTML=list.map(x=>{const t=x.team;return '<button class="team" data-id="'+t.id+'"><img src="'+t.logo+'" alt=""><span><b>'+esc(t.name)+'</b><small>'+esc(t.country||'')+'</small></span></button>'}).join('');$('results').querySelectorAll('button').forEach((el,i)=>el.onclick=()=>chooseTeam(list[i].team));}catch(e){msg($('status'),e.message)}finally{b.disabled=false}}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function chooseTeam(t){selectedTeam=t;$('market').classList.remove('hidden');$('clubLogo').src=t.logo;$('clubName').textContent=t.name;$('clubCountry').textContent=t.country||'Equipo';$('period').value='2026';await loadTransfers()}
+$('period').onchange=loadTransfers;
+async function loadTransfers(){if(!selectedTeam)return;const box=$('transfers');box.innerHTML='<div class="empty">Buscando fichajes...</div>';try{const data=await api('/transfers?team='+selectedTeam.id);const p=$('period').value;let start,end;if(p.startsWith('year')){const y=Number(p.slice(4));start=y+'-01-01';end=y+'-12-31'}else{const y=Number(p);start=y+'-07-01';end=(y+1)+'-06-30'}const incoming=[];for(const item of data){for(const tr of (item.transfers||[])){const to=tr.teams&&tr.teams.in;if(to&&Number(to.id)===Number(selectedTeam.id)&&tr.date>=start&&tr.date<=end){incoming.push({player:item.player,from:tr.teams.out?.name||'Club anterior no informado',date:tr.date,type:tr.type||'Fichaje'})}}}incoming.sort((a,b)=>b.date.localeCompare(a.date));if(!incoming.length){box.innerHTML='<div class="empty"><strong>No hay llegadas registradas en este período.</strong>Puede que la fuente todavía no tenga datos para este club o temporada.</div>';return}box.innerHTML=incoming.map(x=>'<article class="transfer"><img class="playerpic" src="'+(x.player.photo||'')+'" onerror="this.style.visibility=\'hidden\'" alt=""><div class="info"><strong>'+esc(x.player.name)+'</strong><span>Desde '+esc(x.from)+' · '+esc(x.type)+'</span></div><div class="date">'+esc(x.date)+'</div><div class="arrow">↗</div></article>').join('')}catch(e){box.innerHTML='<div class="empty"><strong>No pudimos cargar los fichajes.</strong>'+esc(e.message)+'</div>'}}
+</script></body></html>
