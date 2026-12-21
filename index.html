@@ -24,7 +24,7 @@
 <div class="hint">Escribí al menos 3 letras. Los resultados dependen de la cobertura de la fuente de datos.</div><div id="results" class="results"></div><div id="status" class="status"></div>
 </section>
 <section id="market" class="hidden">
-<div class="toolbar"><div class="club"><img id="clubLogo" alt=""><div><h2 id="clubName"></h2><p id="clubCountry"></p></div></div><select id="period" class="select"><option value="all">Todos los años disponibles</option><option value="2026">Temporada 2026/27</option><option value="2025">Temporada 2025/26</option><option value="2024">Temporada 2024/25</option><option value="2023">Temporada 2023/24</option><option value="2022">Temporada 2022/23</option><option value="2021">Temporada 2021/22</option><option value="2020">Temporada 2020/21</option><option value="2019">Temporada 2019/20</option><option value="2018">Temporada 2018/19</option><option value="2017">Temporada 2017/18</option><option value="2016">Temporada 2016/17</option><option value="2015">Temporada 2015/16</option><option value="2014">Temporada 2014/15</option><option value="2013">Temporada 2013/14</option><option value="2012">Temporada 2012/13</option><option value="2011">Temporada 2011/12</option><option value="2010">Temporada 2010/11</option><option value="2009">Temporada 2009/10</option><option value="2008">Temporada 2008/09</option><option value="2007">Temporada 2007/08</option><option value="2006">Temporada 2006/07</option><option value="2005">Temporada 2005/06</option><option value="2004">Temporada 2004/05</option><option value="2003">Temporada 2003/04</option><option value="2002">Temporada 2002/03</option><option value="2001">Temporada 2001/02</option><option value="2000">Temporada 2000/01</option><optgroup label="Años calendario"><option value="year2026">Año 2026</option><option value="year2025">Año 2025</option><option value="year2024">Año 2024</option><option value="year2023">Año 2023</option><option value="year2022">Año 2022</option><option value="year2021">Año 2021</option><option value="year2020">Año 2020</option><option value="year2019">Año 2019</option><option value="year2018">Año 2018</option><option value="year2017">Año 2017</option><option value="year2016">Año 2016</option><option value="year2015">Año 2015</option><option value="year2014">Año 2014</option><option value="year2013">Año 2013</option><option value="year2012">Año 2012</option><option value="year2011">Año 2011</option><option value="year2010">Año 2010</option><option value="year2009">Año 2009</option><option value="year2008">Año 2008</option><option value="year2007">Año 2007</option><option value="year2006">Año 2006</option><option value="year2005">Año 2005</option><option value="year2004">Año 2004</option><option value="year2003">Año 2003</option><option value="year2002">Año 2002</option><option value="year2001">Año 2001</option><option value="year2000">Año 2000</option></optgroup></select></div>
+<div class="toolbar"><div class="club"><img id="clubLogo" alt=""><div><h2 id="clubName"></h2><p id="clubCountry"></p></div></div><select id="period" class="select"><option value="all">Todos los años disponibles</option></select></div>
 <div class="eyebrow" style="margin:18px 0 12px">02 — Fichajes de llegada</div><div id="transfers" class="cards"></div>
 </section>
 <section class="panel" style="margin-top:35px">
@@ -50,6 +50,27 @@
 const API='https://v3.football.api-sports.io';
 let selectedTeam=null, transfersCache=[];
 const $=id=>document.getElementById(id);
+
+function populatePeriods(){
+  const now=new Date();
+  const currentYear=now.getFullYear();
+  const currentSeasonStart=now.getMonth()>=6?currentYear:currentYear-1;
+  const select=$('period');
+  const previous=select.value;
+  let html='<option value="all">Todos los años disponibles</option>';
+  for(let y=currentSeasonStart;y>=2000;y--){
+    html+='<option value="'+y+'">Temporada '+y+'/'+String(y+1).slice(-2)+'</option>';
+  }
+  html+='<optgroup label="Años calendario">';
+  for(let y=currentYear;y>=2000;y--){
+    html+='<option value="year'+y+'">Año '+y+'</option>';
+  }
+  html+='</optgroup>';
+  select.innerHTML=html;
+  select.value=previous&&select.querySelector('option[value="'+previous+'"]')?previous:String(currentSeasonStart);
+}
+
+populatePeriods();
 const key=()=>localStorage.getItem('ff_api_key')||'';
 $('apiKey').value=key();
 $('saveKey').onclick=()=>{const v=$('apiKey').value.trim();if(v){localStorage.setItem('ff_api_key',v);$('keyStatus').textContent='Clave guardada en este navegador.'}else{$('keyStatus').textContent='Pegá una clave válida para guardarla.'}};
@@ -58,7 +79,7 @@ function msg(el,t){el.textContent=t}
 $('search').onclick=searchTeams;$('query').addEventListener('keydown',e=>{if(e.key==='Enter')searchTeams()});
 async function searchTeams(){const q=$('query').value.trim();if(q.length<3){msg($('status'),'Escribí al menos 3 letras.');return}const b=$('search');b.disabled=true;msg($('status'),'Buscando equipos...');$('results').innerHTML='';try{const list=await api('/teams?search='+encodeURIComponent(q));if(!list.length){msg($('status'),'No encontramos equipos con ese nombre.');return}msg($('status'),'Elegí el equipo correcto:');$('results').innerHTML=list.map(x=>{const t=x.team;return '<button class="team" data-id="'+t.id+'"><img src="'+t.logo+'" alt=""><span><b>'+esc(t.name)+'</b><small>'+esc(t.country||'')+'</small></span></button>'}).join('');$('results').querySelectorAll('button').forEach((el,i)=>el.onclick=()=>chooseTeam(list[i].team));}catch(e){msg($('status'),e.message)}finally{b.disabled=false}}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-async function chooseTeam(t){selectedTeam=t;$('market').classList.remove('hidden');$('clubLogo').src=t.logo;$('clubName').textContent=t.name;$('clubCountry').textContent=t.country||'Equipo';$('period').value='2026';await loadTransfers()}
+async function chooseTeam(t){selectedTeam=t;$('market').classList.remove('hidden');$('clubLogo').src=t.logo;$('clubName').textContent=t.name;$('clubCountry').textContent=t.country||'Equipo';$('period').value=$('period').querySelector('option[value^="20"]')?.value||'all';await loadTransfers()}
 $('period').onchange=loadTransfers;
 async function loadTransfers(){if(!selectedTeam)return;const box=$('transfers');box.innerHTML='<div class="empty">Buscando fichajes...</div>';try{const data=await api('/transfers?team='+selectedTeam.id);const p=$('period').value;let start='',end='';if(p!=='all'){if(p.startsWith('year')){const y=Number(p.slice(4));start=y+'-01-01';end=y+'-12-31'}else{const y=Number(p);start=y+'-07-01';end=(y+1)+'-06-30'}}const incoming=[];for(const item of data){for(const tr of (item.transfers||[])){const to=tr.teams&&tr.teams.in;if(to&&Number(to.id)===Number(selectedTeam.id)&&(p==='all'||(tr.date>=start&&tr.date<=end))){incoming.push({player:item.player,from:tr.teams.out?.name||'Club anterior no informado',date:tr.date,type:tr.type||'Fichaje'})}}}incoming.sort((a,b)=>b.date.localeCompare(a.date));if(!incoming.length){box.innerHTML='<div class="empty"><strong>No hay llegadas registradas en este período.</strong>Puede que la fuente todavía no tenga datos para este club o temporada.</div>';return}box.innerHTML=incoming.map(x=>'<article class="transfer"><img class="playerpic" src="'+(x.player.photo||'')+'" onerror="this.style.visibility=\'hidden\'" alt=""><div class="info"><strong>'+esc(x.player.name)+'</strong><span>Desde '+esc(x.from)+' · '+esc(x.type)+'</span></div><div class="date">'+esc(x.date)+'</div><div class="arrow">↗</div></article>').join('')}catch(e){box.innerHTML='<div class="empty"><strong>No pudimos cargar los fichajes.</strong>'+esc(e.message)+'</div>'}}
 </script></body></html>
