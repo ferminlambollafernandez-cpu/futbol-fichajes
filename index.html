@@ -47,14 +47,11 @@
 <section class="panel" id="sofifaPanel" style="margin-top:35px">
 <div class="eyebrow">03 — Plantillas actuales · SoFIFA</div>
 <h2 style="margin:8px 0 6px;font-size:23px">Consultá la última plantilla de cada equipo</h2>
-<p style="margin:0 0 15px;color:var(--muted);font-size:14px">Buscá un club para ver su plantilla más reciente disponible en SoFIFA, con media general y potencial de cada jugador.</p>
-<div class="searchrow"><input id="sofifaQuery" placeholder="Buscar equipo: Arsenal, Barcelona, River..."><button id="loadSofifa">CARGAR EQUIPOS</button></div>
-<div id="sofifaStatus" class="hint">La primera carga puede tardar un poco porque se consultan las plantillas disponibles. Se limita la frecuencia para respetar el servicio de SoFIFA.</div>
-<div id="sofifaResults" class="results"></div>
-<div id="sofifaSquad" class="cards" style="margin-top:15px"></div>
-<p class="hint">Datos de <a href="https://sofifa.com/document" target="_blank" rel="noopener" style="color:var(--green)">SoFIFA API</a> · <a href="https://sofifa.com" target="_blank" rel="noopener" style="color:var(--green)">SoFIFA.com</a></p>
+<p style="margin:0 0 15px;color:var(--muted);font-size:14px">La sección está preparada para mostrar plantillas, medias y potenciales. La conexión automática con SoFIFA queda pausada hasta confirmar que el proyecto cumple todos los requisitos de uso de su API.</p>
+<div class="empty"><strong>Integración en preparación</strong>SoFIFA indica que su API no está pensada para crear una aplicación completa desde cero: pide contar con una base de datos propia importada del juego, que el proyecto no sea comercial y que el sitio sea accesible. Antes de activar las consultas, tenemos que verificar esos requisitos.</div>
+<p class="hint">Fuente y atribución: <a href="https://sofifa.com/document" target="_blank" rel="noopener" style="color:var(--green)">documentación oficial de SoFIFA API</a> · <a href="https://sofifa.com" target="_blank" rel="noopener" style="color:var(--green)">SoFIFA.com</a>.</p>
 </section>
-<div class="foot">FÚTBOL FICHAJES · Proyecto independiente. Los datos y la cobertura dependen del proveedor.</div>
+<div class="foot">FÚTBOL FICHAJES · Proyecto independiente y sin fines comerciales. Podés compartir esta página con tus amigos. Cada persona necesita su propia API key de API-Football para consultar fichajes; nunca compartas la tuya. Los datos y la cobertura dependen de los proveedores.</div>
 </main>
 <script>
 const API='https://v3.football.api-sports.io';
@@ -93,55 +90,4 @@ async function chooseTeam(t){selectedTeam=t;$('market').classList.remove('hidden
 $('period').onchange=loadTransfers;
 async function loadTransfers(){if(!selectedTeam)return;const box=$('transfers');box.innerHTML='<div class="empty">Buscando fichajes...</div>';try{const data=await api('/transfers?team='+selectedTeam.id);const p=$('period').value;let start='',end='';if(p!=='all'){if(p.startsWith('year')){const y=Number(p.slice(4));start=y+'-01-01';end=y+'-12-31'}else{const y=Number(p);start=y+'-07-01';end=(y+1)+'-06-30'}}const incoming=[];for(const item of data){for(const tr of (item.transfers||[])){const to=tr.teams&&tr.teams.in;if(to&&Number(to.id)===Number(selectedTeam.id)&&(p==='all'||(tr.date>=start&&tr.date<=end))){incoming.push({player:item.player,from:tr.teams.out?.name||'Club anterior no informado',date:tr.date,type:tr.type||'Fichaje'})}}}incoming.sort((a,b)=>b.date.localeCompare(a.date));if(!incoming.length){box.innerHTML='<div class="empty"><strong>No hay llegadas registradas en este período.</strong>Puede que la fuente todavía no tenga datos para este club o temporada.</div>';return}box.innerHTML=incoming.map(x=>'<article class="transfer"><img class="playerpic" src="'+(x.player.photo||'')+'" onerror="this.style.visibility=\'hidden\'" alt=""><div class="info"><strong>'+esc(x.player.name)+'</strong><span>Desde '+esc(x.from)+' · '+esc(x.type)+'</span></div><div class="date">'+esc(x.date)+'</div><div class="rating"><strong>—</strong><small>MEDIA FC</small><div class="no-rating">⚠️ Sin dato verificado en SoFIFA</div></div></article>').join('')}catch(e){box.innerHTML='<div class="empty"><strong>No pudimos cargar los fichajes.</strong>'+esc(e.message)+'</div>'}}
 
-const SOFIFA='https://api.sofifa.net';
-let sofifaTeams=[],sofifaLoaded=false;
-const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-async function sofifaApi(path){
- const r=await fetch(SOFIFA+path,{headers:{'Accept':'application/json'}});
- if(!r.ok)throw Error('SoFIFA respondió con error HTTP '+r.status+'.');
- const j=await r.json();
- if(j.errors&&Object.keys(j.errors).length)throw Error(JSON.stringify(j.errors));
- return j.data;
-}
-$('loadSofifa').onclick=loadSofifaTeams;
-$('sofifaQuery').addEventListener('input',renderSofifaResults);
-$('sofifaQuery').addEventListener('keydown',e=>{if(e.key==='Enter')renderSofifaResults()});
-function renderSofifaResults(){
- const q=$('sofifaQuery').value.trim().toLowerCase();
- const found=sofifaTeams.filter(t=>(t.name+' '+(t.country||'')+' '+(t.league?.name||'')).toLowerCase().includes(q)).slice(0,50);
- $('sofifaResults').innerHTML=found.map(t=>'<button class="team" data-sofifa-id="'+t.id+'"><span><b>'+esc(t.name)+'</b><small>'+esc(t.country||'')+' · '+esc(t.league?.name||'')+' · Plantilla '+esc(t.latestRoster||t.roster||'')+'</small></span></button>').join('');
- $('sofifaResults').querySelectorAll('button').forEach((el,i)=>el.onclick=()=>loadSofifaSquad(found[i]));
- if(sofifaLoaded&&!found.length)msg($('sofifaStatus'),'No encontramos ese equipo en las plantillas disponibles.');
-}
-async function loadSofifaTeams(){
- const btn=$('loadSofifa');btn.disabled=true;$('sofifaResults').innerHTML='';$('sofifaSquad').innerHTML='';
- msg($('sofifaStatus'),'Consultando las ligas y sus últimas plantillas... La primera carga puede tardar.');
- try{
-  const leagues=await sofifaApi('/leagues');
-  const rosters=[...new Set((leagues||[]).map(x=>x.latestRoster).filter(Boolean).map(String))];
-  if(!rosters.length)throw Error('SoFIFA no devolvió identificadores de plantillas recientes.');
-  const collected=new Map();
-  for(let i=0;i<rosters.length;i++){
-   if(i>0)await wait(1100);
-   msg($('sofifaStatus'),'Cargando plantillas recientes: '+(i+1)+' de '+rosters.length+'...');
-   const teams=await sofifaApi('/teams/'+encodeURIComponent(rosters[i]));
-   (teams||[]).forEach(t=>{const key=String(t.id);const old=collected.get(key);if(!old||String(t.latestRoster||t.roster)>=String(old.latestRoster||old.roster))collected.set(key,t)});
-  }
-  sofifaTeams=[...collected.values()].sort((a,b)=>a.name.localeCompare(b.name));
-  sofifaLoaded=true;
-  msg($('sofifaStatus'),'Listo: '+sofifaTeams.length+' equipos encontrados. Buscá uno y tocá su nombre para ver la última plantilla.');
-  renderSofifaResults();
- }catch(e){msg($('sofifaStatus'),'No pudimos cargar SoFIFA: '+e.message+' Revisá que el acceso a su API esté habilitado para tu proyecto y que el navegador permita la conexión.')}
- finally{btn.disabled=false}
-}
-async function loadSofifaSquad(team){
- const box=$('sofifaSquad');box.innerHTML='<div class="empty">Cargando la última plantilla de '+esc(team.name)+'...</div>';
- try{
-  const data=await sofifaApi('/team/'+team.id);
-  const players=(data.players||[]).slice().sort((a,b)=>(b.overallRating||0)-(a.overallRating||0));
-  const roster=data.latestRoster||data.roster||team.latestRoster||team.roster||'No informado';
-  if(!players.length){box.innerHTML='<div class="empty"><strong>No hay jugadores disponibles.</strong>SoFIFA no devolvió una plantilla para este equipo.</div>';return}
-  box.innerHTML='<div class="panel" style="margin:0 0 5px"><div class="club"><div><h2>'+esc(data.name||team.name)+'</h2><p>'+esc(data.country||team.country||'')+' · Última plantilla SoFIFA: '+esc(roster)+' · '+players.length+' jugadores</p></div></div></div>'+players.map(p=>'<article class="squad-player"><div class="info"><strong>'+esc(p.commonName||[p.firstName,p.lastName].filter(Boolean).join(' ')||'Jugador')+'</strong><span>'+esc(p.position1===0?'Arquero':'')+(p.version?' · FC '+esc(p.version):'')+'</span></div><div><div class="rating"><strong>'+((p.overallRating??'—'))+'</strong><small>MEDIA</small></div><div class="potential">POT. '+(p.potential??'—')+'</div></div></article>').join('');
- }catch(e){box.innerHTML='<div class="empty"><strong>No pudimos abrir la plantilla.</strong>'+esc(e.message)+'<br>Puede que SoFIFA no haya habilitado todavía el acceso desde esta web.</div>'}
-}
 </script></body></html>
