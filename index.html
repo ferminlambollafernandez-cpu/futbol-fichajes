@@ -12,7 +12,7 @@
 .panel{background:linear-gradient(145deg,var(--panel),#0c1913);border:1px solid var(--line);border-radius:20px;padding:20px;margin:22px 0}.searchrow{display:flex;gap:10px}.searchrow input,.keyrow input{width:100%;background:#07130f;border:1px solid var(--line);border-radius:12px;padding:15px;color:white;font-size:16px;outline:none}.searchrow input:focus,.keyrow input:focus{border-color:var(--green)}button{border:0;border-radius:12px;background:var(--green);color:#092015;font-weight:850;padding:0 22px;cursor:pointer;font-size:15px}button:disabled{opacity:.5;cursor:wait}.hint,.status{color:var(--muted);font-size:13px;margin:11px 2px 0}.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:14px}.team{display:flex;align-items:center;gap:12px;text-align:left;background:var(--panel2);color:var(--text);padding:13px;border:1px solid var(--line);border-radius:13px;width:100%}.team:hover{border-color:var(--green)}.team img{width:42px;height:42px;object-fit:contain;background:#fff;border-radius:50%;padding:4px}.team small{display:block;color:var(--muted);font-weight:500}
 .toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:30px 0 16px}.club{display:flex;align-items:center;gap:13px}.club img{width:55px;height:55px;object-fit:contain;background:#fff;border-radius:14px;padding:5px}.club h2{margin:0;font-size:24px}.club p{margin:2px 0;color:var(--muted);font-size:13px}.select{background:var(--panel2);color:white;border:1px solid var(--line);padding:12px;border-radius:10px;font:inherit}
 .cards{display:grid;gap:10px}.transfer{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px}.playerpic{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#20362b}.info{flex:1;min-width:0}.info strong{display:block;font-size:16px}.info span,.date{color:var(--muted);font-size:13px}.arrow{color:var(--green);font-size:20px}.empty{padding:35px 20px;text-align:center;border:1px dashed var(--line);border-radius:15px;color:var(--muted)}.empty strong{display:block;color:var(--text);font-size:17px;margin-bottom:5px}
-.rating{min-width:58px;text-align:center;background:#172a22;border:1px solid #37644a;border-radius:11px;padding:7px 9px}.rating strong{display:block;color:var(--lime);font-size:22px;line-height:1.1}.rating small{color:var(--muted);font-size:9px;font-weight:800;letter-spacing:1px}.no-rating{color:#e5b85c;font-size:10px;line-height:1.2;margin-top:5px;text-align:right;max-width:118px}.keyrow{display:flex;gap:9px}.keyrow button{padding:0 14px}.foot{color:#71877a;font-size:12px;margin-top:35px}.hidden{display:none!important}
+.rating{min-width:58px;text-align:center;background:#172a22;border:1px solid #37644a;border-radius:11px;padding:7px 9px}.rating strong{display:block;color:var(--lime);font-size:22px;line-height:1.1}.rating small{color:var(--muted);font-size:9px;font-weight:800;letter-spacing:1px}.no-rating{color:#e5b85c;font-size:10px;line-height:1.2;margin-top:5px;text-align:right;max-width:118px}.keyrow{display:flex;gap:9px}.keyrow button{padding:0 14px}.foot{color:#71877a;font-size:12px;margin-top:35px}.squad-player{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:12px}.squad-player .info{flex:1}.squad-player .rating{min-width:54px}.squad-player .potential{font-size:11px;color:var(--muted);text-align:center;margin-top:3px}.hidden{display:none!important}
 @media(max-width:560px){.top{margin-bottom:40px}.searchrow{flex-direction:column}.searchrow button{padding:14px}.keyrow{flex-direction:column}.keyrow button{padding:13px}.transfer{gap:10px}.date{text-align:right;max-width:82px}}
 </style></head>
 <body><main class="wrap">
@@ -43,6 +43,16 @@
 </ol>
 <div style="background:#172a22;border:1px solid #37644a;border-radius:12px;padding:13px;color:#c9ded1;font-size:13px"><b style="color:var(--lime)">Importante:</b> mantené tu clave privada. No la publiques, no la mandes por chat y no la incluyas en capturas. El plan gratuito tiene un límite diario de consultas y los fichajes disponibles dependen de la cobertura de la API.</div>
 <p class="hint">También podés consultar el <a href="https://www.api-football.com/news/post/how-to-get-started-with-api-football-the-complete-beginners-guide" target="_blank" rel="noopener" style="color:var(--green)">tutorial oficial de API-Football</a>.</p>
+</section>
+<section class="panel" id="sofifaPanel" style="margin-top:35px">
+<div class="eyebrow">03 — Plantillas actuales · SoFIFA</div>
+<h2 style="margin:8px 0 6px;font-size:23px">Consultá la última plantilla de cada equipo</h2>
+<p style="margin:0 0 15px;color:var(--muted);font-size:14px">Buscá un club para ver su plantilla más reciente disponible en SoFIFA, con media general y potencial de cada jugador.</p>
+<div class="searchrow"><input id="sofifaQuery" placeholder="Buscar equipo: Arsenal, Barcelona, River..."><button id="loadSofifa">CARGAR EQUIPOS</button></div>
+<div id="sofifaStatus" class="hint">La primera carga puede tardar un poco porque se consultan las plantillas disponibles. Se limita la frecuencia para respetar el servicio de SoFIFA.</div>
+<div id="sofifaResults" class="results"></div>
+<div id="sofifaSquad" class="cards" style="margin-top:15px"></div>
+<p class="hint">Datos de <a href="https://sofifa.com/document" target="_blank" rel="noopener" style="color:var(--green)">SoFIFA API</a> · <a href="https://sofifa.com" target="_blank" rel="noopener" style="color:var(--green)">SoFIFA.com</a></p>
 </section>
 <div class="foot">FÚTBOL FICHAJES · Proyecto independiente. Los datos y la cobertura dependen del proveedor.</div>
 </main>
@@ -82,4 +92,56 @@ function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 async function chooseTeam(t){selectedTeam=t;$('market').classList.remove('hidden');$('clubLogo').src=t.logo;$('clubName').textContent=t.name;$('clubCountry').textContent=t.country||'Equipo';$('period').value=$('period').querySelector('option[value^="20"]')?.value||'all';await loadTransfers()}
 $('period').onchange=loadTransfers;
 async function loadTransfers(){if(!selectedTeam)return;const box=$('transfers');box.innerHTML='<div class="empty">Buscando fichajes...</div>';try{const data=await api('/transfers?team='+selectedTeam.id);const p=$('period').value;let start='',end='';if(p!=='all'){if(p.startsWith('year')){const y=Number(p.slice(4));start=y+'-01-01';end=y+'-12-31'}else{const y=Number(p);start=y+'-07-01';end=(y+1)+'-06-30'}}const incoming=[];for(const item of data){for(const tr of (item.transfers||[])){const to=tr.teams&&tr.teams.in;if(to&&Number(to.id)===Number(selectedTeam.id)&&(p==='all'||(tr.date>=start&&tr.date<=end))){incoming.push({player:item.player,from:tr.teams.out?.name||'Club anterior no informado',date:tr.date,type:tr.type||'Fichaje'})}}}incoming.sort((a,b)=>b.date.localeCompare(a.date));if(!incoming.length){box.innerHTML='<div class="empty"><strong>No hay llegadas registradas en este período.</strong>Puede que la fuente todavía no tenga datos para este club o temporada.</div>';return}box.innerHTML=incoming.map(x=>'<article class="transfer"><img class="playerpic" src="'+(x.player.photo||'')+'" onerror="this.style.visibility=\'hidden\'" alt=""><div class="info"><strong>'+esc(x.player.name)+'</strong><span>Desde '+esc(x.from)+' · '+esc(x.type)+'</span></div><div class="date">'+esc(x.date)+'</div><div class="rating"><strong>—</strong><small>MEDIA FC</small><div class="no-rating">⚠️ Sin dato verificado en SoFIFA</div></div></article>').join('')}catch(e){box.innerHTML='<div class="empty"><strong>No pudimos cargar los fichajes.</strong>'+esc(e.message)+'</div>'}}
+
+const SOFIFA='https://api.sofifa.net';
+let sofifaTeams=[],sofifaLoaded=false;
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function sofifaApi(path){
+ const r=await fetch(SOFIFA+path,{headers:{'Accept':'application/json'}});
+ if(!r.ok)throw Error('SoFIFA respondió con error HTTP '+r.status+'.');
+ const j=await r.json();
+ if(j.errors&&Object.keys(j.errors).length)throw Error(JSON.stringify(j.errors));
+ return j.data;
+}
+$('loadSofifa').onclick=loadSofifaTeams;
+$('sofifaQuery').addEventListener('input',renderSofifaResults);
+$('sofifaQuery').addEventListener('keydown',e=>{if(e.key==='Enter')renderSofifaResults()});
+function renderSofifaResults(){
+ const q=$('sofifaQuery').value.trim().toLowerCase();
+ const found=sofifaTeams.filter(t=>(t.name+' '+(t.country||'')+' '+(t.league?.name||'')).toLowerCase().includes(q)).slice(0,50);
+ $('sofifaResults').innerHTML=found.map(t=>'<button class="team" data-sofifa-id="'+t.id+'"><span><b>'+esc(t.name)+'</b><small>'+esc(t.country||'')+' · '+esc(t.league?.name||'')+' · Plantilla '+esc(t.latestRoster||t.roster||'')+'</small></span></button>').join('');
+ $('sofifaResults').querySelectorAll('button').forEach((el,i)=>el.onclick=()=>loadSofifaSquad(found[i]));
+ if(sofifaLoaded&&!found.length)msg($('sofifaStatus'),'No encontramos ese equipo en las plantillas disponibles.');
+}
+async function loadSofifaTeams(){
+ const btn=$('loadSofifa');btn.disabled=true;$('sofifaResults').innerHTML='';$('sofifaSquad').innerHTML='';
+ msg($('sofifaStatus'),'Consultando las ligas y sus últimas plantillas... La primera carga puede tardar.');
+ try{
+  const leagues=await sofifaApi('/leagues');
+  const rosters=[...new Set((leagues||[]).map(x=>x.latestRoster).filter(Boolean).map(String))];
+  if(!rosters.length)throw Error('SoFIFA no devolvió identificadores de plantillas recientes.');
+  const collected=new Map();
+  for(let i=0;i<rosters.length;i++){
+   if(i>0)await wait(1100);
+   msg($('sofifaStatus'),'Cargando plantillas recientes: '+(i+1)+' de '+rosters.length+'...');
+   const teams=await sofifaApi('/teams/'+encodeURIComponent(rosters[i]));
+   (teams||[]).forEach(t=>{const key=String(t.id);const old=collected.get(key);if(!old||String(t.latestRoster||t.roster)>=String(old.latestRoster||old.roster))collected.set(key,t)});
+  }
+  sofifaTeams=[...collected.values()].sort((a,b)=>a.name.localeCompare(b.name));
+  sofifaLoaded=true;
+  msg($('sofifaStatus'),'Listo: '+sofifaTeams.length+' equipos encontrados. Buscá uno y tocá su nombre para ver la última plantilla.');
+  renderSofifaResults();
+ }catch(e){msg($('sofifaStatus'),'No pudimos cargar SoFIFA: '+e.message+' Revisá que el acceso a su API esté habilitado para tu proyecto y que el navegador permita la conexión.')}
+ finally{btn.disabled=false}
+}
+async function loadSofifaSquad(team){
+ const box=$('sofifaSquad');box.innerHTML='<div class="empty">Cargando la última plantilla de '+esc(team.name)+'...</div>';
+ try{
+  const data=await sofifaApi('/team/'+team.id);
+  const players=(data.players||[]).slice().sort((a,b)=>(b.overallRating||0)-(a.overallRating||0));
+  const roster=data.latestRoster||data.roster||team.latestRoster||team.roster||'No informado';
+  if(!players.length){box.innerHTML='<div class="empty"><strong>No hay jugadores disponibles.</strong>SoFIFA no devolvió una plantilla para este equipo.</div>';return}
+  box.innerHTML='<div class="panel" style="margin:0 0 5px"><div class="club"><div><h2>'+esc(data.name||team.name)+'</h2><p>'+esc(data.country||team.country||'')+' · Última plantilla SoFIFA: '+esc(roster)+' · '+players.length+' jugadores</p></div></div></div>'+players.map(p=>'<article class="squad-player"><div class="info"><strong>'+esc(p.commonName||[p.firstName,p.lastName].filter(Boolean).join(' ')||'Jugador')+'</strong><span>'+esc(p.position1===0?'Arquero':'')+(p.version?' · FC '+esc(p.version):'')+'</span></div><div><div class="rating"><strong>'+((p.overallRating??'—'))+'</strong><small>MEDIA</small></div><div class="potential">POT. '+(p.potential??'—')+'</div></div></article>').join('');
+ }catch(e){box.innerHTML='<div class="empty"><strong>No pudimos abrir la plantilla.</strong>'+esc(e.message)+'<br>Puede que SoFIFA no haya habilitado todavía el acceso desde esta web.</div>'}
+}
 </script></body></html>
