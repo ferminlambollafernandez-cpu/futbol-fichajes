@@ -44,13 +44,12 @@
 <div style="background:#172a22;border:1px solid #37644a;border-radius:12px;padding:13px;color:#c9ded1;font-size:13px"><b style="color:var(--lime)">Importante:</b> mantené tu clave privada. No la publiques, no la mandes por chat y no la incluyas en capturas. El plan gratuito tiene un límite diario de consultas y los fichajes disponibles dependen de la cobertura de la API.</div>
 <p class="hint">También podés consultar el <a href="https://www.api-football.com/news/post/how-to-get-started-with-api-football-the-complete-beginners-guide" target="_blank" rel="noopener" style="color:var(--green)">tutorial oficial de API-Football</a>.</p>
 </section>
-<section class="panel" id="sofifaPanel" style="margin-top:35px">
-<div class="eyebrow">03 — Plantillas actuales · SoFIFA</div>
-<h2 style="margin:8px 0 6px;font-size:23px">Consultá la última plantilla de cada equipo</h2>
-<p style="margin:0 0 15px;color:var(--muted);font-size:14px">La sección está preparada para mostrar plantillas, medias y potenciales. La conexión automática con SoFIFA queda pausada hasta confirmar que el proyecto cumple todos los requisitos de uso de su API.</p>
-<div class="empty"><strong>Integración en preparación</strong>SoFIFA indica que su API no está pensada para crear una aplicación completa desde cero: pide contar con una base de datos propia importada del juego, que el proyecto no sea comercial y que el sitio sea accesible. Antes de activar las consultas, tenemos que verificar esos requisitos.</div>
-<p class="hint">Fuente y atribución: <a href="https://sofifa.com/document" target="_blank" rel="noopener" style="color:var(--green)">documentación oficial de SoFIFA API</a> · <a href="https://sofifa.com" target="_blank" rel="noopener" style="color:var(--green)">SoFIFA.com</a>.</p>
-</section>
+<section class="panel" id="lineupsPanel" style="margin-top:35px">
+<div class="eyebrow">03 — Alineaciones · ESPN</div><h2 style="margin:8px 0 6px;font-size:23px">Titulares del último partido</h2>
+<p style="margin:0 0 15px;color:var(--muted);font-size:14px">Elegí una liga y un equipo para ver la alineación titular de su partido más reciente con datos disponibles.</p>
+<div class="searchrow" style="margin-bottom:10px"><select id="espnLeague" class="select"><option value="arg.1">Argentina · Liga Profesional</option><option value="eng.1">Inglaterra · Premier League</option><option value="esp.1">España · LaLiga</option><option value="ita.1">Italia · Serie A</option><option value="ger.1">Alemania · Bundesliga</option><option value="fra.1">Francia · Ligue 1</option><option value="bra.1">Brasil · Serie A</option><option value="usa.1">Estados Unidos · MLS</option><option value="por.1">Portugal · Primeira Liga</option><option value="ned.1">Países Bajos · Eredivisie</option><option value="ksa.1">Arabia Saudita · Pro League</option><option value="uefa.champions">Champions League</option><option value="conmebol.libertadores">Copa Libertadores</option><option value="conmebol.sudamericana">Copa Sudamericana</option></select><input id="espnQuery" placeholder="Buscar equipo: Gimnasia, Arsenal, Real Madrid..."><button id="espnSearch">BUSCAR</button></div>
+<div id="espnStatus" class="hint">Primero elegí la liga y buscá un equipo.</div><div id="espnResults" class="results"></div><div id="espnLineup" class="cards" style="margin-top:15px"></div>
+<p class="hint">Datos de fútbol de <a href="https://www.espn.com/soccer/" target="_blank" rel="noopener" style="color:var(--green)">ESPN</a>. La cobertura de alineaciones depende de la competición y del partido.</p></section>
 <div class="foot">FÚTBOL FICHAJES · Proyecto independiente y sin fines comerciales. Podés compartir esta página con tus amigos. Cada persona necesita su propia API key de API-Football para consultar fichajes; nunca compartas la tuya. Los datos y la cobertura dependen de los proveedores.</div>
 </main>
 <script>
@@ -88,6 +87,40 @@ async function searchTeams(){const q=$('query').value.trim();if(q.length<3){msg(
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function chooseTeam(t){selectedTeam=t;$('market').classList.remove('hidden');$('clubLogo').src=t.logo;$('clubName').textContent=t.name;$('clubCountry').textContent=t.country||'Equipo';$('period').value=$('period').querySelector('option[value^="20"]')?.value||'all';await loadTransfers()}
 $('period').onchange=loadTransfers;
-async function loadTransfers(){if(!selectedTeam)return;const box=$('transfers');box.innerHTML='<div class="empty">Buscando fichajes...</div>';try{const data=await api('/transfers?team='+selectedTeam.id);const p=$('period').value;let start='',end='';if(p!=='all'){if(p.startsWith('year')){const y=Number(p.slice(4));start=y+'-01-01';end=y+'-12-31'}else{const y=Number(p);start=y+'-07-01';end=(y+1)+'-06-30'}}const incoming=[];for(const item of data){for(const tr of (item.transfers||[])){const to=tr.teams&&tr.teams.in;if(to&&Number(to.id)===Number(selectedTeam.id)&&(p==='all'||(tr.date>=start&&tr.date<=end))){incoming.push({player:item.player,from:tr.teams.out?.name||'Club anterior no informado',date:tr.date,type:tr.type||'Fichaje'})}}}incoming.sort((a,b)=>b.date.localeCompare(a.date));if(!incoming.length){box.innerHTML='<div class="empty"><strong>No hay llegadas registradas en este período.</strong>Puede que la fuente todavía no tenga datos para este club o temporada.</div>';return}box.innerHTML=incoming.map(x=>'<article class="transfer"><img class="playerpic" src="'+(x.player.photo||'')+'" onerror="this.style.visibility=\'hidden\'" alt=""><div class="info"><strong>'+esc(x.player.name)+'</strong><span>Desde '+esc(x.from)+' · '+esc(x.type)+'</span></div><div class="date">'+esc(x.date)+'</div><div class="rating"><strong>—</strong><small>MEDIA FC</small><div class="no-rating">⚠️ Sin dato verificado en SoFIFA</div></div></article>').join('')}catch(e){box.innerHTML='<div class="empty"><strong>No pudimos cargar los fichajes.</strong>'+esc(e.message)+'</div>'}}
+async function loadTransfers(){if(!selectedTeam)return;const box=$('transfers');box.innerHTML='<div class="empty">Buscando fichajes...</div>';try{const data=await api('/transfers?team='+selectedTeam.id);const p=$('period').value;let start='',end='';if(p!=='all'){if(p.startsWith('year')){const y=Number(p.slice(4));start=y+'-01-01';end=y+'-12-31'}else{const y=Number(p);start=y+'-07-01';end=(y+1)+'-06-30'}}const incoming=[];for(const item of data){for(const tr of (item.transfers||[])){const to=tr.teams&&tr.teams.in;if(to&&Number(to.id)===Number(selectedTeam.id)&&(p==='all'||(tr.date>=start&&tr.date<=end))){incoming.push({player:item.player,from:tr.teams.out?.name||'Club anterior no informado',date:tr.date,type:tr.type||'Fichaje'})}}}incoming.sort((a,b)=>b.date.localeCompare(a.date));if(!incoming.length){box.innerHTML='<div class="empty"><strong>No hay llegadas registradas en este período.</strong>Puede que la fuente todavía no tenga datos para este club o temporada.</div>';return}box.innerHTML=incoming.map(x=>'<article class="transfer"><img class="playerpic" src="'+(x.player.photo||'')+'" onerror="this.style.visibility=\'hidden\'" alt=""><div class="info"><strong>'+esc(x.player.name)+'</strong><span>Desde '+esc(x.from)+' · '+esc(x.type)+'</span></div><div class="date">'+esc(x.date)+'</div></article>').join('')}catch(e){box.innerHTML='<div class="empty"><strong>No pudimos cargar los fichajes.</strong>'+esc(e.message)+'</div>'}}
 
+
+const ESPN='https://site.api.espn.com/apis/site/v2/sports/soccer';
+let espnTeams=[];
+const espnFetch=async path=>{const r=await fetch(ESPN+path);if(!r.ok)throw Error('ESPN respondió con error HTTP '+r.status);return await r.json()};
+$('espnSearch').onclick=searchEspnTeams;
+$('espnQuery').addEventListener('keydown',e=>{if(e.key==='Enter')searchEspnTeams()});
+async function searchEspnTeams(){
+ const q=$('espnQuery').value.trim().toLowerCase();if(q.length<2){msg($('espnStatus'),'Escribí al menos 2 letras del equipo.');return}
+ const btn=$('espnSearch');btn.disabled=true;$('espnResults').innerHTML='';$('espnLineup').innerHTML='';msg($('espnStatus'),'Buscando equipos...');
+ try{
+  const data=await espnFetch('/'+$('espnLeague').value+'/teams');
+  const groups=data.sports?.[0]?.leagues?.[0]?.teams||data.teams||[];
+  espnTeams=groups.map(x=>x.team||x).filter(t=>(t.displayName||t.name||'').toLowerCase().includes(q));
+  if(!espnTeams.length){msg($('espnStatus'),'No encontramos ese equipo en esta liga. Probá otra competición.');return}
+  $('espnResults').innerHTML=espnTeams.map((t,i)=>'<button class="team" data-index="'+i+'">'+(t.logos?.[0]?.href?'<img src="'+esc(t.logos[0].href)+'" alt="">':'')+'<span><b>'+esc(t.displayName||t.name)+'</b></span></button>').join('');
+  $('espnResults').querySelectorAll('button').forEach((el,i)=>el.onclick=()=>loadLatestLineup(espnTeams[i]));msg($('espnStatus'),'Encontramos '+espnTeams.length+' equipo(s). Elegí uno.');
+ }catch(e){msg($('espnStatus'),'No pudimos buscar equipos: '+e.message)}finally{btn.disabled=false}
+}
+async function loadLatestLineup(team){
+ const box=$('espnLineup');box.innerHTML='<div class="empty">Buscando el último partido de '+esc(team.displayName||team.name)+'...</div>';$('espnResults').innerHTML='';
+ try{
+  const league=$('espnLeague').value;const schedule=await espnFetch('/'+league+'/teams/'+team.id+'/schedule');
+  const events=(schedule.events||[]).filter(e=>e.id).sort((a,b)=>new Date(b.date)-new Date(a.date));if(!events.length)throw Error('ESPN no encontró partidos recientes para este equipo.');
+  let chosen=null,summary=null;
+  for(const ev of events.slice(0,12)){try{const s=await espnFetch('/'+league+'/summary?event='+encodeURIComponent(ev.id));const players=s.boxscore?.players||[];if(players.length){chosen=ev;summary=s;break}}catch(_){}}
+  if(!summary)throw Error('No encontramos alineaciones publicadas para los partidos recientes de este equipo.');
+  const playerGroups=summary.boxscore.players;const comp=summary.header?.competitions?.[0]||{};const names=(comp.competitors||[]).map(x=>x.team?.displayName||x.team?.name).filter(Boolean);
+  let html='<div class="panel" style="margin:0 0 8px"><b>'+esc(chosen.name||chosen.shortName||'Último partido')+'</b><p class="hint">'+esc(chosen.date||'')+' · '+esc(names.join(' vs '))+'</p></div>';let found=0;
+  for(const group of playerGroups){const athletes=(group.statistics||[]).flatMap(st=>st.athletes||[]).concat(group.athletes||[]);const starters=athletes.filter(a=>a.starter===true||a.starter==='true');const list=starters.length?starters:athletes;if(!list.length)continue;found+=list.length;
+   html+='<div class="eyebrow" style="margin:12px 0 7px">'+esc(group.team?.displayName||group.team?.name||'Equipo')+'</div><div class="cards">'+list.map(a=>{const p=a.athlete||a;return '<article class="squad-player"><div class="info"><strong>'+esc(p.displayName||p.fullName||p.name||'Jugador')+'</strong><span>'+esc(a.position?.displayName||a.position?.abbreviation||'')+'</span></div><span class="date">'+(a.jersey||p.jersey?('#'+esc(a.jersey||p.jersey)):'')+'</span></article>'}).join('')+'</div>';
+  }
+  if(!found)throw Error('ESPN encontró el partido, pero no publicó la lista de titulares.');box.innerHTML=html;
+ }catch(e){box.innerHTML='<div class="empty"><strong>No pudimos mostrar la alineación.</strong>'+esc(e.message)+'<br>La cobertura puede variar según la liga y el partido.</div>'}
+}
 </script></body></html>
